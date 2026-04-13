@@ -1,0 +1,464 @@
+import React, { useState, useEffect, useRef } from 'react';
+import { ChevronRight, ChevronLeft, CheckCircle, XCircle, RefreshCw, BookOpen, Award, AlertCircle } from 'lucide-react';
+
+// Base de datos de exámenes: 26 textos x 8 preguntas = 208 preguntas
+const examData = [
+  {
+    id: 1,
+    title: "The benefits of skateboarding",
+    content: "Skateboarding is a fantastic way for teenagers to keep fit. It is not exactly a new sport, but it has recently become more popular than ever {0}. Not {1} does it improve balance and coordination, but it also helps build confidence. When you are learning to skate, you are bound to fall off a {2} times. However, getting back {3} the board teaches resilience. Many towns have built skateparks, {4} provides a safe environment for young people to practice. It's a great place to make friends {5} share the same interests. If you decide to take {6} this hobby, make sure you wear protective gear. You will soon realise that there is {7} better feeling than mastering a new trick.",
+    answers: [["before"], ["only"], ["few"], ["on", "onto"], ["which"], ["who", "that"], ["up"], ["no"]]
+  },
+  {
+    id: 2,
+    title: "A memorable school trip",
+    content: "Last week, our class went on a trip to the Science Museum. Everyone had {0} looking forward to it for weeks. We travelled by bus, {1} took about two hours. When we arrived, we were divided {2} small groups. We had to complete a worksheet in {3} to learn about the exhibits. My favourite part was the space section, {4} we saw a real spacesuit. We also found {5} how astronauts eat in space. It was fascinating! At the end of the day, we bought some souvenirs. I think everyone enjoyed {6} very much. I would highly recommend visiting the museum {7} you ever get the chance.",
+    answers: [["been"], ["which"], ["into"], ["order"], ["where"], ["out"], ["themselves", "it"], ["if", "provided", "should"]]
+  },
+  {
+    id: 3,
+    title: "Learning to play the guitar",
+    content: "Many teenagers want to learn a musical instrument, and the guitar is one of the {0} popular choices. You don't need to spend a {1} of money on your first guitar. A second-hand one is usually perfectly fine, as {2} as it is in good condition. Learning to play takes time and patience, {3} you shouldn't give up if it seems difficult at first. There are plenty of free tutorials online {4} can help you learn the basic chords. Once you have learnt a {5} songs, you might even want to start a band with your friends. Playing music with others is not {6} fun, but it also improves your listening skills. Just keep practicing, and you will soon see a big improvement {7} your playing.",
+    answers: [["most"], ["lot"], ["long"], ["so", "therefore"], ["which", "that"], ["few"], ["only"], ["in"]]
+  },
+  {
+    id: 4,
+    title: "Volunteering at an animal shelter",
+    content: "Last summer, I decided to do some volunteer work at a local animal shelter. I have {0} loved animals, so it seemed like the perfect opportunity for me. The shelter looks {1} dogs and cats that have been abandoned. My main job was to clean the cages and take the dogs {2} a walk. It was hard work, but very rewarding. I also helped feed the animals and played with {3} in the yard. I was surprised by how {4} food the shelter goes through every week. They rely heavily {5} donations from the public. I made some great friends there, both human and animal! If you have some spare time, you ought {6} consider volunteering. It is a fantastic way to {7} a difference in your community.",
+    answers: [["always"], ["after"], ["for"], ["them"], ["much"], ["on", "upon"], ["to"], ["make"]]
+  },
+  {
+    id: 5,
+    title: "The power of reading",
+    content: "Despite the popularity of video games and social media, reading is still a wonderful hobby. Reading regularly can help you expand your vocabulary, {0} is very useful for your exams. It also allows you to escape {1} reality for a while and immerse yourself in a different world. Whether you prefer fantasy novels {2} non-fiction books, there is something out there for everyone. Some people complain that they don't have enough time to read. However, if you try reading for just 15 minutes a day, you will be surprised at how {3} pages you can get through. You can read on the bus, {4} you are waiting for an appointment, or just before you go to sleep. Getting into the habit of reading is {5} of the best things you can do for your brain. In {6} to improving your memory, it also reduces stress. So, why {7} pick up a book today?",
+    answers: [["which"], ["from"], ["or"], ["many"], ["while", "when", "whilst"], ["one"], ["addition"], ["not"]]
+  },
+  {
+    id: 6,
+    title: "A healthy lifestyle",
+    content: "It is very important for teenagers to maintain a healthy lifestyle. This means eating a balanced diet and getting plenty {0} exercise. Fast food might be tasty, but it is often high in fat and sugar, so you shouldn't eat it too {1}. Instead, try to eat a lot of fruit and vegetables. Drinking enough water is also essential, especially {2} you play sports. In addition {3} eating well, you need to make sure you get enough sleep. Most teenagers need about eight hours of sleep a night in {4} to concentrate at school. Physical activity is another key factor. You don't have to join a gym; going for a walk or riding a bike is {5} as good. By making small changes to your daily routine, you can improve your health and feel {6} energetic. Remember, it is never {7} late to start taking care of yourself!",
+    answers: [["of"], ["often", "much"], ["if", "when"], ["to"], ["order"], ["just"], ["more"], ["too"]]
+  },
+  {
+    id: 7,
+    title: "Studying abroad",
+    content: "Studying abroad is an incredible experience that can change your life. It gives you the chance to immerse {0} in a new culture and learn a new language. At first, it can be quite daunting to live far {1} from your family and friends. You might experience culture shock and feel homesick for a {2}. However, these feelings usually pass as you start to make new friends and get used to your new surroundings. You will also learn to be more independent, {3} is an important skill for the future. You will have to manage your own budget and figure {4} how to do your laundry! When you return home, you will find that you have grown as a person. Many employers look favourably {5} candidates who have studied abroad. It shows that you are adaptable and willing to {6} on new challenges. If you ever get the opportunity, you should absolutely go {7} it!",
+    answers: [["yourself"], ["away"], ["while"], ["which"], ["out"], ["on", "upon", "at"], ["take"], ["for"]]
+  },
+  {
+    id: 8,
+    title: "Technology in schools",
+    content: "The use of technology in education has increased dramatically in recent years. Many schools now use interactive whiteboards {0} of traditional blackboards. Students often use tablets or laptops to complete their assignments and do research {1} the internet. This makes learning much more engaging and interactive. However, there are also some disadvantages. For instance, students can easily be distracted {2} social media or games during class. Furthermore, relying too {3} on technology can affect students' handwriting and spelling skills. Some teachers also argue that there is less face-to-face interaction {4} students and teachers nowadays. Despite these concerns, it is clear that technology is here to {5}. The challenge for schools is to find the right balance {6} traditional teaching methods and modern technology. Ultimately, technology should be used as a tool to enhance learning, {7} replace it entirely.",
+    answers: [["instead"], ["on"], ["by"], ["much", "heavily"], ["between"], ["stay"], ["between"], ["not"]]
+  },
+  {
+    id: 9,
+    title: "A weekend in London",
+    content: "Last month, my family and I went on a weekend trip to London. It was my first time visiting the capital, and I was completely amazed {0} the size of the city. We arrived on Friday evening and checked {1} our hotel. The next day, we woke up early to go sightseeing. We visited the Tower of London, {2} we learned a lot about British history. Afterwards, we took a boat trip down the River Thames. The views from the boat were spectacular, even {3} the weather wasn't great. On Sunday, we went shopping in Oxford Street. There were so {4} people there that it was difficult to walk! Before catching our train home, we had dinner at a lovely Italian restaurant. It was a tiring weekend, but we had a wonderful time. I am really looking forward {5} going back one day. There is still so {6} to see and do! I would recommend it to {7}.",
+    answers: [["by", "at"], ["into"], ["where"], ["though", "if"], ["many"], ["to"], ["much"], ["anyone", "everybody", "everyone"]]
+  },
+  {
+    id: 10,
+    title: "Getting a part-time job",
+    content: "Many older teenagers decide to get a part-time job while they are still at school. This is a great way to earn some pocket money and gain valuable work experience. Popular jobs for teenagers include working in a café, delivering newspapers, or babysitting. Having a job teaches you how to manage your time effectively, {0} you have to balance your work with your studies. It also helps you develop communication skills, as you will often have to deal {1} customers. Of course, it is important not to let your job interfere {2} your schoolwork. Education should always come first. Therefore, you should try to find a job with flexible hours. Working can be tiring, but it gives you a sense of independence. You will learn the value of money and realise {3} hard it is to earn it. When you apply for a job in the future, having previous experience will definitely give you an advantage {4} other candidates. So, {5} you have the time, getting a part-time job is well {6} considering. It will prepare you for the real {7}.",
+    answers: [["because", "as", "since"], ["with"], ["with"], ["how"], ["over"], ["if", "provided"], ["worth"], ["world"]]
+  },
+  {
+    id: 11,
+    title: "Learning a new language",
+    content: "Learning a foreign language can be challenging, but it is also incredibly rewarding. In today's globalised world, being able to speak another language is a huge advantage. It can open {0} many new opportunities for you in the future. For example, it might help you get a better job or allow you to study in another country. One of the best ways to learn is to practice a little bit every day. You don't have to spend hours studying; even 20 minutes a day can {1} a big difference. Watching movies or listening to music in the language you are learning can also {2} very helpful. Don't be afraid to make mistakes when you are speaking. Native speakers will appreciate the fact {3} you are trying. If you have the chance, try to find a language exchange partner. This is someone {4} wants to learn your language, and you help each {5} practice. The more you immerse yourself in the language, the {6} quickly you will learn. Just be patient and don't give {7}.",
+    answers: [["up"], ["make"], ["be", "prove"], ["that"], ["who", "that"], ["other"], ["more"], ["up"]]
+  },
+  {
+    id: 12,
+    title: "Climate Change",
+    content: "Climate change is one of the biggest challenges facing our planet today. The Earth's temperature is rising, and this is largely due {0} human activities. The burning of fossil fuels, such as coal and oil, releases greenhouse gases into the atmosphere. These gases trap heat from the sun, causing the planet to warm up. If we don't take action soon, the consequences could be disastrous. Sea levels will continue to rise, {1} will lead to flooding in coastal areas. Extreme weather events, such {2} hurricanes and droughts, will become more frequent and severe. Everyone needs to do their part to protect the environment. We can start by reducing our energy consumption and recycling as {3} as possible. Using public transport or cycling instead of driving can also help reduce our carbon footprint. Governments must also invest {4} renewable energy sources, like solar and wind power. It is our responsibility to look {5} our planet for future generations. We cannot rely {6} others to solve this problem for us. The time to act is {7}.",
+    answers: [["to"], ["which"], ["as"], ["much"], ["in"], ["after"], ["on", "upon"], ["now"]]
+  },
+  {
+    id: 13,
+    title: "The history of chocolate",
+    content: "Almost everyone loves chocolate, but do you know where it comes from? The history of chocolate goes back thousands of years to the ancient Maya and Aztec civilizations in Central America. They used cacao beans to make a bitter, spicy drink {0} was considered sacred. When the Spanish explorers arrived in the 16th century, they brought cacao beans back to Europe. At first, chocolate was only consumed {1} a drink by the wealthy, as it was very expensive. It wasn't {2} the 19th century that solid chocolate was invented. The invention of the chocolate press made it possible to separate cocoa butter from the roasted beans. This allowed confectioners to create the smooth, sweet chocolate bars we know today. Nowadays, chocolate is produced and consumed all {3} the world. However, the cacao tree only grows in tropical climates, {4} as West Africa and South America. So, the next time you eat a piece of chocolate, remember the long journey it has taken to get to {5}. It {6} truly a remarkable process. Without those ancient civilizations, we might not have chocolate {7} all!",
+    answers: [["which", "that"], ["as"], ["until", "till"], ["over", "around"], ["such"], ["you"], ["is"], ["at"]]
+  },
+  {
+    id: 14,
+    title: "My favourite sport: Tennis",
+    content: "I have been playing tennis since I was seven years old, and it is definitely my favourite sport. I practice twice a week at the local club, and I also play matches on Saturdays. Tennis is a great way to stay fit and healthy, as it requires a lot of running around. It also improves your hand-eye coordination and helps you build strength. One of the things I love most about tennis is that it is a very strategic game. You have to think carefully about where to hit the ball in {0} to win the point. Sometimes, it can be frustrating if you are not playing well, but you have to learn to control your emotions. Playing in tournaments can be quite stressful, but I really enjoy the competition. My dream is to one day play at Wimbledon, {1} is the most famous tennis tournament in the world. I know it will take a lot of hard work and dedication, but I am determined to {2} my best. I would encourage anyone to try tennis; you might just fall in love {3} it like I did. It is a sport {4} you can play for the rest {5} your life. Even if you don't become a professional, you will still have a {6} of fun. You will also make many new friends {7} well.",
+    answers: [["order"], ["which"], ["do", "try"], ["with"], ["that", "which"], ["of"], ["lot"], ["as"]]
+  },
+  {
+    id: 15,
+    title: "Video games and teens",
+    content: "Playing video games is a very popular pastime among teenagers. While some people believe that gaming is a waste of time, there are actually several benefits. Many modern games require problem-solving skills and quick thinking, {0} can help improve cognitive abilities. Multiplayer games also encourage teamwork and communication, as players have to work together to achieve a common goal. However, it is important to play in moderation. Spending too {1} hours in front of a screen can lead to eye strain and lack of physical activity. It can also interfere {2} schoolwork and sleep. Therefore, teenagers should make sure they balance gaming with other activities, {3} as reading, sports, or spending time with friends. Parents can help by setting limits on screen time and encouraging their children to take regular breaks. As {4} as video games are enjoyed responsibly, they can be a fun and engaging hobby. It is all about finding the right balance in {5} to maintain a healthy lifestyle. After all, too much of anything can be bad {6} you. Moderation is {7} key to success.",
+    answers: [["which"], ["many"], ["with"], ["such"], ["long"], ["order"], ["for"], ["the"]]
+  },
+  {
+    id: 16,
+    title: "Taking up photography",
+    content: "Photography is a wonderful hobby that allows you to capture special moments and express your creativity. You don't need to buy an expensive camera to get started; the camera on your smartphone is usually more {0} enough. The most important thing is to learn about lighting and composition. Trying out different angles can make a huge difference to your photos. Many people enjoy taking pictures of nature, while {1} prefer taking portraits of their friends and family. Once you have taken your photos, you can edit them using free software on your computer or phone. This allows you to adjust the brightness, contrast, and colours to make your images look even {2}. Sharing your photos on social media is a great way to get feedback and connect with other photographers. If you are really serious about improving, you could even join a local photography club. It takes time and practice to become good at photography, so don't give {3} if your first few photos aren't perfect. Keep experimenting and having {4}. You will soon discover your own unique style {5} taking pictures. It is a hobby that will stay with you {6} life. You will never regret capturing {7} special moments.",
+    answers: [["than"], ["others"], ["better"], ["up"], ["fun"], ["of", "for"], ["for"], ["those", "these"]]
+  },
+  {
+    id: 17,
+    title: "The importance of sleep",
+    content: "Getting enough sleep is absolutely crucial for teenagers. During the teenage years, the body and brain are still developing, and sleep is essential for this process. Most teenagers require {0} eight and ten hours of sleep per night to function at their best. However, many teens struggle to get this amount. This is often {1} to busy schedules, homework, and the use of electronic devices before bed. The blue light emitted by smartphones and tablets can interfere {2} the production of melatonin, a hormone that regulates sleep. Lack of sleep can have serious consequences. It can make it difficult to concentrate at school, leading {3} poor academic performance. It can also affect mood, making teenagers feel irritable and stressed. To improve sleep quality, it is a good idea to establish a regular bedtime routine. This might include reading a book or taking a warm bath. It is also important to avoid caffeine in the evening and ensure the bedroom is dark and quiet. Prioritising sleep is one of the best things teenagers can {4} for their overall health and well-being. Don't underestimate the power {5} a good night's sleep. It makes {6} huge difference. You will wake up feeling refreshed and ready {7} face the day.",
+    answers: [["between"], ["due"], ["with"], ["to"], ["do"], ["of"], ["a"], ["to"]]
+  },
+  {
+    id: 18,
+    title: "Camping in the wild",
+    content: "Going camping is a fantastic way to escape the hustle and bustle of city life and reconnect with nature. Last summer, my friends and I decided to go on a camping trip in the mountains. We packed our backpacks with all the essential gear, including a tent, sleeping bags, and a portable stove. When we arrived at the campsite, we spent the first hour setting {0} our tent. It was a bit challenging, but we eventually managed it. In the evening, we cooked our dinner over a small fire and sat around telling stories. The sky was so clear that we could see thousands of stars, {1} was incredibly beautiful. During the day, we went hiking and explored the surrounding forest. We even saw a few deer and some interesting birds. Although it was wonderful to be out in nature, we did have a few minor problems. For instance, there were a lot of mosquitoes, so we had to use a lot of insect repellent. Furthermore, sleeping on the ground wasn't very comfortable, even {2} sleeping mats. Despite these small inconveniences, we had an amazing time. We are already planning our next camping {3}. We hope to go somewhere even {4} remote next time. It is a great way to spend time with friends and create memories that {5} last. I would recommend it to {6} who loves the outdoors. It is an experience {7} will never forget.",
+    answers: [["up"], ["which"], ["with"], ["trip", "adventure"], ["more"], ["will"], ["anyone", "everybody"], ["you", "they"]]
+  },
+  {
+    id: 19,
+    title: "Music Festivals",
+    content: "Going to a music festival is a thrilling experience for many young people. It is an opportunity to see lots of different bands and artists perform live over a few days. Festivals are usually held in large fields, and most people choose to camp there. The atmosphere is always incredibly vibrant and exciting. However, going to a festival also requires some preparation. First of all, you need to buy your tickets well in advance, {0} they often sell out very quickly. You also need to pack carefully, bringing clothes for all types of weather. In the UK, it is very common for it to rain during festivals, so bringing a waterproof jacket and wellington boots is essential. Once you are there, it is important to stay hydrated and protect yourself from the sun. Food and drink at festivals can be quite expensive, so it is a good idea to bring some of your {1} snacks. Despite the potential for bad weather and lack of sleep, festivals are a lot of fun. You get to discover new music and meet people {2} share your tastes. It is a unique experience that you will remember for the rest of your {3}. Just make sure you look {4} your belongings and stay safe. The most important thing is to enjoy the {5}. Let the music take {6}. It is the perfect way to spend {7} summer weekend.",
+    answers: [["as", "because", "since"], ["own"], ["who", "that"], ["life"], ["after"], ["music", "festival"], ["over"], ["a"]]
+  },
+  {
+    id: 20,
+    title: "Learning to cook",
+    content: "Learning how to cook is a vital life skill that everyone should acquire. Unfortunately, many teenagers rely on their parents to cook for them or eat a lot of ready meals. However, cooking your own food is much healthier and cheaper {0} buying pre-prepared food. It also gives you complete control over what ingredients you use. You don't need to be a master chef to start cooking. There are plenty of simple recipes available online or in cookbooks that are perfect for beginners. Start with basic dishes, {1} as pasta or stir-fries, and gradually try more complex recipes as you gain confidence. Cooking can also be a very relaxing and creative activity. It is a great way to unwind after a long day at school. Furthermore, being able to cook for your friends and family is very rewarding. They will definitely appreciate the effort you have {2} in. So, next time you are hungry, instead of ordering a takeaway, why {3} try cooking something yourself? You might be surprised by how much you enjoy it. It is a skill that will serve you {4} for the rest of your life. Plus, it is a lot {5} fun! Don't be afraid to experiment and try {6} new. The kitchen is a great place {7} learn.",
+    answers: [["than"], ["such"], ["put"], ["not"], ["well"], ["of"], ["something", "anything"], ["to"]]
+  },
+  {
+    id: 21,
+    title: "A passion for fashion",
+    content: "Many teenagers are very interested in fashion and care a lot about what they wear. Clothes can be a great way to express your personality and individuality. Some people prefer to follow the latest trends, while others like to develop their own unique style. Shopping for clothes is a popular activity, particularly {0} the weekends. However, it is important to be aware of the environmental impact of the fashion industry. \"Fast fashion\" brands produce cheap clothes that are often thrown away after only a few wears. This contributes to a huge amount of waste and pollution. Therefore, many young people are now choosing to buy second-hand clothes from charity shops or online platforms. This is not {1} better for the environment, but it is also much cheaper. You can often find some fantastic, unique items that no one {2} will be wearing. Another option is to try customising your old clothes to give them a new lease of life. With a little bit of creativity, you can transform an old t-shirt into something completely new. Fashion should be fun, but we also need to {3} responsible choices. By being mindful of what we buy, we can help protect {4} environment. It is possible to look stylish and be eco-friendly at the same {5}. Ultimately, true style is about confidence, not just {6} clothes you wear. Wear what makes you feel {7}!",
+    answers: [["at", "on", "during"], ["only"], ["else"], ["make"], ["the", "our"], ["time"], ["the"], ["good", "great", "comfortable"]]
+  },
+  {
+    id: 22,
+    title: "A visit to a theme park",
+    content: "Last weekend, my friends and I went to a large theme park. We had been planning the trip for months, and we were all incredibly excited. As soon as we arrived, we rushed to the biggest rollercoaster in the park. The queue was very long, but it was definitely worth the wait. The ride was terrifying but exhilarating at the same time. We spent the rest of the day going on various rides and eating junk food. One of the best things about the park was the water rides. We got completely soaked, {0} was great fun since it was a hot day. Towards the end of the afternoon, we were all feeling quite exhausted. We decided to watch a parade before heading home. The atmosphere in the park was fantastic all day long. It was a brilliant day out, and we laughed so {1} that my stomach hurt. I would highly recommend visiting the park if you are looking for a fun day out with friends. Just make sure you wear comfortable shoes, as there is a lot of walking {2}. Also, be prepared to spend quite a {3} of money, as the tickets and food are quite expensive. However, the memories you make will be priceless. We are already talking about when we can go {4}. It is an experience we will never {5}. It was the best weekend {6}. I can't wait to go {7}!",
+    answers: [["which"], ["much", "hard"], ["involved"], ["lot", "bit"], ["back", "again"], ["forget"], ["ever"], ["back"]]
+  },
+  {
+    id: 23,
+    title: "The benefits of keeping a diary",
+    content: "Keeping a diary or journal is a habit that can have a very positive impact on your mental health. Writing down your thoughts and feelings is a great way to process your emotions. It can help you make sense of difficult situations and reduce stress. Many teenagers find it helpful to write in their diary before going to bed, as it helps them clear their minds. You don't have to write a lot; even just a few sentences a day can make a big difference. You can write about what happened during the day, your hopes for the future, or anything else {0} is on your mind. A diary is completely private, so you can be completely honest without worrying about what other people might think. Looking back at old entries can also be very interesting. It allows you to see how much you have grown and changed over time. If you have never kept a diary before, I highly recommend giving it a {1}. You might find that it becomes an essential part of your daily routine. It is a safe space just for {2}. All you need is a pen and {3} notebook. Start writing today, and you will soon see {4} beneficial it is. It is a wonderful way to understand {5}. Your future self will thank {6}. It is a journey {7} self-discovery.",
+    answers: [["that", "which"], ["try", "go"], ["you"], ["a"], ["how"], ["yourself"], ["you"], ["of"]]
+  },
+  {
+    id: 24,
+    title: "Working as a lifeguard",
+    content: "Last summer, I decided to apply for a job as a lifeguard at the local swimming pool. I have always been a strong swimmer, so I thought it would be the perfect job for me. Before I could start, I had to complete a rigorous training course. I learned how to rescue people in danger and perform CPR. The training was tough, but it was essential in {0} to ensure the safety of the swimmers. Once I started working, I realised that the job involved a lot of responsibility. I had to constantly monitor the pool and make sure everyone was following the rules. Sometimes, I had to tell people off for running around the edge of the pool, which was quite difficult at first. However, the most rewarding part of the job was knowing that I was helping to keep people safe. I even had to perform a minor rescue once, {1} made me realise how important the training was. Working as a lifeguard taught me how to stay calm under pressure and improved my communication skills. It was a great experience, and I am planning to do it {2} next summer. It is a job that really makes a {3}. You learn skills that {4} save someone's life. I would recommend it to {5}. It looks great {6} your CV. It was the best summer job I have {7} had.",
+    answers: [["order"], ["which"], ["again"], ["difference"], ["could", "might", "can"], ["anyone", "everyone"], ["on"], ["ever"]]
+  },
+  {
+    id: 25,
+    title: "The importance of friendships",
+    content: "Friendships are incredibly important, especially during the teenage years. Good friends provide support, companionship, and a sense of belonging. They are the people you can turn to when you are going through a difficult time. Having a strong group of friends can boost your self-esteem and help you deal with stress. However, it is important to remember that quality is more important {0} quantity. Having one or two close, reliable friends is much better than having dozens of acquaintances. Maintaining friendships requires effort from both sides. You need to make time for each other and be there when your friends need you. It is also important to be honest and communicative. If you have a disagreement, try to resolve it calmly instead of holding a grudge. Sometimes, friendships change or fade away as you grow older, and that is perfectly normal. People change, and their interests change. The important thing is to cherish the friendships you have and be open to making new ones. A true friend is someone {1} accepts you exactly as you are. They celebrate your successes and support you through your failures. Life is simply better with friends by your {2}. They make the good times even {3}. They help you deal {4} difficult situations. So, tell your friends how much you appreciate {5}. They are the family {6} you choose. Always be {7} good friend to them.",
+    answers: [["than"], ["who", "that"], ["side"], ["better"], ["with"], ["them"], ["that", "which"], ["a"]]
+  },
+  {
+    id: 26,
+    title: "Learning to drive",
+    content: "In many countries, turning seventeen means you can finally start learning to drive. For many teenagers, getting their driving licence is a huge milestone. It represents freedom and independence, as you no longer have to rely {0} your parents for lifts. However, learning to drive can be quite expensive. You have to pay for lessons, the theory test, and the practical test itself. It can also be very nerve-wracking when you first get behind the wheel. There is so much to remember, from checking your mirrors to changing gears. It usually takes several months of practice before you feel truly confident. It is important to find a good driving instructor {1} makes you feel at ease. Many learners also practice with a parent or older sibling, {2} can be very helpful. Passing your driving test is an amazing feeling, but it is important to remember that the learning doesn't stop there. Newly qualified drivers still lack experience and need to be extra careful on the roads. Driving is a big responsibility, so you must always pay attention and obey the traffic rules. It is a skill that takes years of practice to be good {3}. Always wear your seatbelt and never use your phone while {4}. Safety must always come {5}. Enjoy the freedom, but respect the {6}. Happy {7}!",
+    answers: [["on", "upon"], ["who", "that"], ["which"], ["at"], ["driving"], ["first"], ["rules", "road", "roads"], ["driving"]]
+  }
+];
+
+export default function App() {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [userAnswers, setUserAnswers] = useState({});
+  const [isSubmitted, setIsSubmitted] = useState(false);
+  const [score, setScore] = useState(0);
+  const [globalScore, setGlobalScore] = useState({ correct: 0, total: 0 });
+  
+  const currentExam = examData[currentIndex];
+  const inputRefs = useRef([]);
+
+  // Resetear el estado al cambiar de texto
+  useEffect(() => {
+    setUserAnswers({});
+    setIsSubmitted(false);
+    setScore(0);
+    inputRefs.current = [];
+  }, [currentIndex]);
+
+  const handleInputChange = (index, value) => {
+    if (!isSubmitted) {
+      setUserAnswers(prev => ({
+        ...prev,
+        [index]: value
+      }));
+    }
+  };
+
+  const checkAnswers = () => {
+    let currentScore = 0;
+    const totalQuestions = currentExam.answers.length;
+
+    currentExam.answers.forEach((validAnswers, index) => {
+      const userAnswer = (userAnswers[index] || "").trim().toLowerCase();
+      // Verificamos si la respuesta del usuario está en la lista de respuestas válidas
+      if (validAnswers.map(a => a.toLowerCase()).includes(userAnswer)) {
+        currentScore++;
+      }
+    });
+
+    setScore(currentScore);
+    setIsSubmitted(true);
+    
+    // Actualizar puntuación global
+    setGlobalScore(prev => ({
+      correct: prev.correct + currentScore,
+      total: prev.total + totalQuestions
+    }));
+  };
+
+  const handleNext = () => {
+    if (currentIndex < examData.length - 1) {
+      setCurrentIndex(prev => prev + 1);
+    }
+  };
+
+  const handlePrev = () => {
+    if (currentIndex > 0) {
+      setCurrentIndex(prev => prev - 1);
+    }
+  };
+
+  const handleRandom = () => {
+    let newIndex = currentIndex;
+    while (newIndex === currentIndex) {
+      newIndex = Math.floor(Math.random() * examData.length);
+    }
+    setCurrentIndex(newIndex);
+  };
+
+  // Función para renderizar el texto con los inputs insertados
+  const renderText = () => {
+    const parts = currentExam.content.split(/\{(\d+)\}/g);
+    
+    return parts.map((part, index) => {
+      // Si el índice es impar, es un número de hueco (ej: "0", "1", "2")
+      if (index % 2 === 1) {
+        const gapIndex = parseInt(part, 10);
+        const userAnswer = userAnswers[gapIndex] || "";
+        const validAnswers = currentExam.answers[gapIndex];
+        const isCorrect = isSubmitted && validAnswers.map(a => a.toLowerCase()).includes(userAnswer.trim().toLowerCase());
+        const isWrong = isSubmitted && !isCorrect;
+
+        let inputClass = "mx-1 w-24 px-2 py-1 text-center font-semibold text-gray-800 bg-white border-2 rounded-md outline-none transition-colors duration-200 focus:border-blue-500 focus:ring-2 focus:ring-blue-200";
+        
+        if (isSubmitted) {
+          if (isCorrect) inputClass += " border-green-500 bg-green-50 text-green-700";
+          if (isWrong) inputClass += " border-red-500 bg-red-50 text-red-700";
+        } else {
+          inputClass += " border-gray-300";
+        }
+
+        return (
+          <span key={`gap-${gapIndex}`} className="inline-block relative">
+            <span className="absolute -top-3 -left-1 text-xs font-bold text-gray-500">{gapIndex + 1}</span>
+            <input
+              ref={el => inputRefs.current[gapIndex] = el}
+              type="text"
+              value={userAnswer}
+              onChange={(e) => handleInputChange(gapIndex, e.target.value)}
+              disabled={isSubmitted}
+              maxLength={15}
+              className={inputClass}
+              autoComplete="off"
+            />
+          </span>
+        );
+      }
+      
+      // Si el índice es par, es texto normal
+      return <span key={`text-${index}`} className="text-gray-800 leading-loose text-lg">{part}</span>;
+    });
+  };
+
+  return (
+    <div className="min-h-screen bg-slate-50 font-sans pb-12">
+      {/* Header */}
+      <header className="bg-blue-800 text-white shadow-md">
+        <div className="max-w-5xl mx-auto px-4 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+          <div className="flex items-center gap-3">
+            <BookOpen className="w-8 h-8 text-blue-200" />
+            <div>
+              <h1 className="text-2xl font-bold tracking-tight">B2 First for Schools</h1>
+              <p className="text-blue-200 text-sm">Reading and Use of English - Part 2 (Open Cloze)</p>
+            </div>
+          </div>
+          
+          <div className="flex items-center gap-6 bg-blue-900/50 px-4 py-2 rounded-lg">
+            <div className="text-center">
+              <p className="text-xs text-blue-200 uppercase tracking-wider font-semibold">Texto actual</p>
+              <p className="font-bold">{currentIndex + 1} / {examData.length}</p>
+            </div>
+            <div className="w-px h-8 bg-blue-700"></div>
+            <div className="text-center">
+              <p className="text-xs text-blue-200 uppercase tracking-wider font-semibold">Aciertos Totales</p>
+              <div className="flex items-center gap-1 justify-center text-green-400 font-bold">
+                <Award className="w-4 h-4" />
+                <span>{globalScore.correct} / {globalScore.total}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="max-w-4xl mx-auto px-4 mt-8">
+        
+        {/* Main Card */}
+        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          
+          {/* Card Header */}
+          <div className="bg-slate-100 border-b border-slate-200 px-6 py-4 flex justify-between items-center">
+            <h2 className="text-xl font-bold text-slate-800">{currentExam.title}</h2>
+            <span className="bg-blue-100 text-blue-800 text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wide">
+              8 Huecos
+            </span>
+          </div>
+
+          {/* Instructions */}
+          <div className="px-6 pt-6 pb-2">
+            <div className="bg-blue-50 border border-blue-100 text-blue-800 p-4 rounded-lg flex gap-3 text-sm">
+              <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5 text-blue-600" />
+              <p>
+                <strong>Instrucciones:</strong> Lee el texto a continuación y piensa en la palabra que mejor encaja en cada hueco. 
+                Usa <strong>una sola palabra</strong> para cada hueco. No se permiten contracciones.
+              </p>
+            </div>
+          </div>
+
+          {/* Text Content */}
+          <div className="px-8 py-6">
+            <div className="text-justify bg-white">
+              {renderText()}
+            </div>
+          </div>
+
+          {/* Actions */}
+          <div className="px-6 py-5 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
+            
+            <div className="flex gap-2">
+              <button
+                onClick={handlePrev}
+                disabled={currentIndex === 0}
+                className="flex items-center gap-1 px-4 py-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+              >
+                <ChevronLeft className="w-4 h-4" /> Anterior
+              </button>
+              
+              <button
+                onClick={handleRandom}
+                className="flex items-center gap-1 px-4 py-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-900 transition-all shadow-sm"
+                title="Texto aleatorio"
+              >
+                <RefreshCw className="w-4 h-4" /> Aleatorio
+              </button>
+
+              <button
+                onClick={handleNext}
+                disabled={currentIndex === examData.length - 1}
+                className="flex items-center gap-1 px-4 py-2 text-slate-600 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 hover:text-slate-900 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-sm"
+              >
+                Siguiente <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+
+            {!isSubmitted ? (
+              <button
+                onClick={checkAnswers}
+                className="w-full sm:w-auto px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-lg shadow-md transition-all transform hover:scale-105"
+              >
+                Comprobar respuestas
+              </button>
+            ) : (
+              <div className="flex items-center gap-3 font-bold text-lg">
+                <span>Puntuación:</span>
+                <span className={`px-3 py-1 rounded-lg text-white ${
+                  score === 8 ? 'bg-green-500' : score >= 4 ? 'bg-yellow-500' : 'bg-red-500'
+                }`}>
+                  {score} / 8
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Feedback Section (Visible only after submission) */}
+        {isSubmitted && (
+          <div className="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden animate-fade-in">
+            <div className="bg-slate-800 text-white px-6 py-4">
+              <h3 className="text-lg font-bold">Soluciones y Corrección</h3>
+            </div>
+            <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+              {currentExam.answers.map((validAnswers, index) => {
+                const userAnswer = (userAnswers[index] || "").trim().toLowerCase();
+                const isCorrect = validAnswers.map(a => a.toLowerCase()).includes(userAnswer);
+
+                return (
+                  <div key={index} className={`flex items-start gap-3 p-3 rounded-lg border ${isCorrect ? 'bg-green-50 border-green-200' : 'bg-red-50 border-red-200'}`}>
+                    <div className="mt-0.5">
+                      {isCorrect ? (
+                        <CheckCircle className="w-5 h-5 text-green-600" />
+                      ) : (
+                        <XCircle className="w-5 h-5 text-red-600" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-center mb-1">
+                        <span className="font-bold text-slate-700">Hueco {index + 1}</span>
+                      </div>
+                      
+                      <div className="text-sm">
+                        <div className="mb-1 text-slate-600">
+                          Tu respuesta: <span className={`font-semibold px-2 py-0.5 rounded ${isCorrect ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}`}>
+                            {userAnswer || "(vacío)"}
+                          </span>
+                        </div>
+                        
+                        {!isCorrect && (
+                          <div className="text-slate-600 mt-2 border-t border-slate-200/50 pt-2">
+                            Respuesta(s) correcta(s): 
+                            <div className="flex flex-wrap gap-1 mt-1">
+                              {validAnswers.map((ans, i) => (
+                                <span key={i} className="inline-block bg-blue-100 text-blue-800 font-semibold px-2 py-0.5 rounded text-xs uppercase tracking-wide">
+                                  {ans}
+                                </span>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            
+            {score === 8 && (
+              <div className="bg-green-50 border-t border-green-200 p-6 text-center">
+                <h4 className="text-xl font-bold text-green-700 mb-2">¡Excelente trabajo!</h4>
+                <p className="text-green-600">Has acertado todas las respuestas de este texto. ¡Sigue así!</p>
+              </div>
+            )}
+            
+            <div className="bg-slate-50 border-t border-slate-200 p-4 text-center">
+              <button
+                onClick={handleNext}
+                className="inline-flex items-center gap-2 px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white font-bold rounded-lg transition-colors"
+              >
+                Pasar al siguiente texto <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+        )}
+        
+      </main>
+      
+      {/* Footer */}
+      <footer className="max-w-4xl mx-auto mt-12 text-center text-slate-500 text-sm pb-8">
+        <p>Banco de preguntas B2 First for Schools - {examData.length} textos ({examData.length * 8} preguntas)</p>
+      </footer>
+    </div>
+  );
+}
